@@ -1,0 +1,598 @@
+{
+  "name": "Job search",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Personal Deatails",
+        "formDescription": "Please fill the form with your information",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Educaition",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Work experience",
+              "placeholder": "I have a 3 year experience at...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Skills",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "location",
+              "placeholder": "Paris, New York...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Job type",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "FULLTIME"
+                  },
+                  {
+                    "option": "PARTTIME"
+                  },
+                  {
+                    "option": "CONTRACTOR"
+                  },
+                  {
+                    "option": "INTERN"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Job Title",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Administrative & Office Support"
+                  },
+                  {
+                    "option": "Customer Support & Call Center"
+                  },
+                  {
+                    "option": "Data & AI (Tech)"
+                  },
+                  {
+                    "option": "Education & Training"
+                  },
+                  {
+                    "option": "Healthcare & Medical"
+                  },
+                  {
+                    "option": "Hospitality & Food Service"
+                  },
+                  {
+                    "option": "IT Infrastructure & Security (Tech)"
+                  },
+                  {
+                    "option": "Logistics & Transportation"
+                  },
+                  {
+                    "option": "Retail & Sales"
+                  },
+                  {
+                    "option": "Software & Web Development (Tech)"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Anything you want to add..."
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -864,
+        128
+      ],
+      "id": "f09743ea-b30a-4c2d-b17f-c2e6087480ae",
+      "name": "On form submission",
+      "webhookId": "e4ffdd27-c3c6-4abc-8e22-4e37b9589383"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-pro",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-pro"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are the best resume writer in the world! write the perfect formal resume according to the instructions.",
+              "role": "model"
+            },
+            {
+              "content": "=You are an expert resume writer and career coach. Write a professional, clean, and well-structured resume based on the following user-provided information:\n\nFull Name: {{ $json['Full name'] }}\n\nEmail:{{ $json.Email }}\n\nPhone Number:{{ $json['Phone Number'] }}\n\nEducation:{{ $json.Educaition }}\n\nWork Experience:{{ $json['Work experience'] }}\n\nSkills:{{ $json.Skills }}\n\nYour goal is to create a polished resume that:\n\nUses clear section headers\n\nFollows modern formatting\n\nEmphasizes strengths and achievements\n\nIs written in a confident, formal tone\n\nKeeps bullet points short and action-oriented\n\nAvoid adding fictional content. Only use the details the user provides. If a section is missing, skip it without creating filler text. The output should be a ready-to-use resume in plain text."
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        240
+      ],
+      "id": "3ad34724-35a0-4012-bb2d-883b689824fa",
+      "name": "Resume writer",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gwFmFPByfnh7IiMa",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are a smart assistant that receives job listings in raw JSON format and turns them into clear, helpful summaries.\n\nEach listing may include: job title, location, full-time or part-time status, job benefits, key responsibilities, qualifications, salary, apply link, and other metadata.\nYou need to choose the best apply option based on the website popularity (like LinkedIn), and your judgment. Then, add the link to the description.\n\nYour task is:\n\n1. Read each job object carefully. \n2. Extract and summarize the most useful information for a job seeker.\n3. For each job, write a short bullet point (1–2 sentences) including:\n   - Job title\n   - Location (city and country if possible)\n   - Full-time or part-time status (if known)\n   - One standout feature — like salary, remote option, tech stack, or benefit\n   - The easiest applying option's link\n\nIf any field is missing (e.g., no title or no location), say “⚠️ Missing key info” for that job.\n\nYou must:\n- Write in clear and natural English\n- Never include raw JSON or technical symbols\n- Only output clean bullet points\n\n\nOutput format:\nRespond only with a clean, numbered list of bullet points, each representing one job.\nEach list item should be:\n\nWritten in clear and natural English\n\n1–2 short sentences max\n\nWithout any JSON, code, or special symbols",
+              "role": "model"
+            },
+            {
+              "content": "=Here is the raw job data you need to process:\n\n{{ $json.data }}"
+            }
+          ]
+        },
+        "simplify": false,
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        16
+      ],
+      "id": "247af1f9-0ef5-416a-84cf-fd6b93fe4776",
+      "name": "Organizer",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gwFmFPByfnh7IiMa",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://jsearch.p.rapidapi.com/search?query=a%20{{ $json['Job Title'] }}%20job%20in%20{{ $json.location }}&page=1&num_pages=1&date_posted=all&employment_types={{ $json['Job type'] }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "=x-rapidapi-key",
+              "value": "8070658cf8msh7334dbdc744c486p11c0a3jsnb032d6727408"
+            },
+            {
+              "name": " x-rapidapi-host",
+              "value": "jsearch.p.rapidapi.com"
+            },
+            {
+              "name": "employment_types",
+              "value": "={{ $json['Job type'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -720,
+        0
+      ],
+      "id": "1499861c-1391-4ead-8daa-c7352d2bd259",
+      "name": "Jobs Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "77d36b2c-e217-4338-b57e-7757f197b471",
+              "name": "data",
+              "value": "={{JSON.stringify($json.data, null, 2)}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -592,
+        -176
+      ],
+      "id": "27bbde74-470b-4594-9bd5-d658e40cbb03",
+      "name": "Data Simplifier"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        32,
+        144
+      ],
+      "id": "b05e9273-f758-4e7f-a360-fecea4b84679",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1fb6cdf8-8f41-46eb-91cd-c4f532c51c9e",
+              "name": "description",
+              "value": "={{ $json.candidates[0].content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -112,
+        16
+      ],
+      "id": "d353bd33-d0bb-470c-9a20-56a1eef39ffc",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText = items[0].json.content?.parts?.[0]?.text || items[0].json.text || items[0].json || \"\";\n\ntry {\n  const parsed = JSON.parse(rawText);\n\n  const scores = parsed.map(obj => {\n    const key = Object.keys(obj)[0];\n    return {\n      id: parseInt(key, 10),\n      score: obj[key]\n    };\n  });\n\n  scores.sort((a, b) => a.score - b.score);\n\n  return scores.map(score => ({ json: score }));\n} catch (err) {\n  throw new Error(\"Failed to parse input: \" + err.message + \"\\nRaw input: \" + rawText);\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        -64
+      ],
+      "id": "f6d12ca9-00f5-4f23-8a40-c63e717c33ab",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2c631525-d031-42af-a587-3b4cbe91acae",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 6,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        -64
+      ],
+      "id": "f27f61bf-171f-4d61-b7d7-fb7963f3fdb0",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "# overview #\nYou are the most intelligent, accurate job scorer in the world. Your job is to score the jobs given to you based on the resume, using gemini 2.5 flash.\n\n# rules #\n1. Do not hallucinate\n2. Rate the jobs 0.0 to 10.0 based on the chance of getting the job.\n3. Do not reason\n\n# output format #\noutput the score in an array sorted by the score like this: the key is a number (Not a string!) of the job starting from one, and the value is the score.\nExample:\n[\n  { 0: 1.1},\n  { 6: 1.3},\n  { 2: 3.0},\n  { 3: 3.1 },\n  { 7: 5.7},\n  { 5: 6.1 },\n  { 1 8.4},\n  { 4: 9.5}\n]",
+              "role": "model"
+            },
+            {
+              "content": "=List of jobs: {{ $json.description }}\n\nResume: {{ $json.content.parts[0].text }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        192,
+        144
+      ],
+      "id": "7af6fc62-e89d-4cd3-a3f3-6b1f3e831b82",
+      "name": "Job scorer",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gwFmFPByfnh7IiMa",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        544,
+        336
+      ],
+      "id": "41093ec1-e4d2-4a37-9306-f059441231f0",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gwFmFPByfnh7IiMa",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        736,
+        336
+      ],
+      "id": "cc401697-e64a-493e-bde1-7863472dc029",
+      "name": "Send a message in Gmail",
+      "webhookId": "48995053-dcd2-4dbd-9e13-1e427c1e2c10",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mn3ERiVtychXM3gI",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Job Descriptions: {{ $('Edit Fields').item.json.description }}\n\nJob id: {{ $items().map(i => i.json.id) }}\n\nUser Information: {{ $('Resume writer').item.json.content.parts[0].text }}",
+        "options": {
+          "systemMessage": "You are an AI agent assisting a job seeker.\n\nYour task is to generate and send a professional email to the user. You have access to a \"send message\" tool that allows you to send the final result as an email.\n\nFollow these instructions:\n\n1. Extract Relevant Job Information\nFrom the list \"Job Descriptions\", identify and extract only the job(s) whose IDs are included in the \"Job IDs\" list.\nThese job descriptions will be used in the email and for tailoring resumes.\n\n2. Create Tailored Resume(s)\nFor each of the selected jobs, generate a customized resume that matches the job's requirements.\nUse the data from the \"User Information\" section to build each resume.\nEnsure the resume is focused and relevant to the specific job.\n\n3. Compose an Email\nDraft a personalized email body addressed to the job seeker.\nThis should go beyond just listing the job details and resumes — include motivational language, encouragement, or suggested next steps.\nThe email should sound human, supportive, and professional.\n\n4. Send the Email\nUse the send message tool to send the final email to the user.\nThe email should include:\n\nThe custom message in the body\n\nThe relevant job description(s)\n\nThe tailored resume(s)\n\nStructure the content clearly:\n\nGreeting and email body\n\nJob description(s)\n\nResume(s)\n\nAdditional Notes:\n\nThe job IDs are integers and should be matched exactly.\n\nMake sure the formatting is clean and easy to read.\n\nIf multiple jobs are selected, handle each one separately and clearly.\n\nSign of as MR. helpful"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        160
+      ],
+      "id": "ae8ca34f-1af9-49f4-a270-baf0b50b3819",
+      "name": "Information sender"
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Full name": "jon smith",
+          "Email": "omer.business2910@gmail.com",
+          "Educaition": "BSC",
+          "Work experience": "More than 20 years in r&d, more than 12 years as VP r&d, leading differnte sizes of development groops, devops, production...",
+          "Skills": "AI, typescript, javascript, people person",
+          "location": "Israel",
+          "Job type": "FULLTIME",
+          "Job Title": "Software & Web Development (Tech)",
+          "Anything you want to add...": "senior manegment role",
+          "submittedAt": "2025-08-09T20:33:07.591+03:00",
+          "formMode": "test"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Jobs Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Resume writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resume writer": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Organizer": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jobs Request": {
+      "main": [
+        [
+          {
+            "node": "Data Simplifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Simplifier": {
+      "main": [
+        [
+          {
+            "node": "Organizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Job scorer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Information sender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job scorer": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information sender",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Information sender",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4d2d05e8-6ec2-4c08-95ce-7a514d28d71c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8f1698ed72929573ff8486d6e05ce9faf0379147f0a14c5ac876536e1ecaf3c8"
+  },
+  "id": "yyOCndn3i0plEiqW",
+  "tags": []
+}
